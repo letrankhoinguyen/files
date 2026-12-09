@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "UniForm AI",
+  "version": "1.0.0",
+  "description": "Điền Google Forms theo hồ sơ sinh viên, sao chép câu trả lời và gợi ý bằng AI.",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://docs.google.com/*",
+    "https://api.openai.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "action": {
+    "default_title": "UniForm AI",
+    "default_popup": "popup/popup.html"
+  },
+  "background": {
+    "service_worker": "scripts/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://docs.google.com/forms/*"],
+      "js": ["utils/matcher.js", "scripts/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UniForm AI</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="../utils/matcher.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+
+<body>
+  <header class="header">
+    <div class="brand-mark" aria-hidden="true">U</div>
+    <h1>UniForm AI</h1>
+    <span id="tab-status" class="tab-status" hidden></span>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Các mục của UniForm AI">
+    <button type="button" role="tab" id="profile-tab" aria-controls="profile" aria-selected="true">Hồ sơ</button>
+    <button type="button" role="tab" id="automation-tab" aria-controls="automation" aria-selected="false"
+      tabindex="-1">Cài đặt</button>
+  </nav>
+
+  <main id="panels" inert>
+    <section id="profile" role="tabpanel" aria-labelledby="profile-tab">
+      <div class="profile-grid">
+        <label>Họ và tên <input data-profile="fullName" type="text" autocomplete="off"></label>
+        <label>Mã sinh viên <input data-profile="studentId" type="text" autocomplete="off" spellcheck="false"></label>
+        <label>Khoa <input data-profile="faculty" type="text" autocomplete="off"></label>
+        <label>Ngành <input data-profile="major" type="text" autocomplete="off"></label>
+        <label>Lớp <input data-profile="className" type="text" autocomplete="off"></label>
+        <label>Năm học <input data-profile="year" type="text" autocomplete="off" placeholder="Ví dụ Năm 2"></label>
+        <label>Số điện thoại <input data-profile="phone" type="tel" autocomplete="off"></label>
+        <label>Giới tính
+          <select data-profile="gender">
+            <option value="">Chưa chọn</option>
+            <option value="Nam">Nam</option>
+            <option value="Nữ">Nữ</option>
+            <option value="Khác">Khác</option>
+            <option value="Không muốn tiết lộ">Không muốn tiết lộ</option>
+          </select>
+        </label>
+        <label>Email sinh viên <input data-profile="studentEmail" type="email" autocomplete="off"
+            spellcheck="false"></label>
+        <label>Email cá nhân <input data-profile="personalEmail" type="email" autocomplete="off"
+            spellcheck="false"></label>
+      </div>
+
+      <div class="profile-tools">
+        <details class="custom-rules">
+          <summary>Quy tắc riêng</summary>
+          <div class="rule-settings">
+            <p class="hint">Ví dụ, câu hỏi có từ “cỡ áo” sẽ được điền “L”. Với nhiều lựa chọn, ngăn cách bằng dấu chấm
+              phẩy.</p>
+            <div id="rules" class="rules"></div>
+            <button type="button" id="add-rule" class="text-button">+ Thêm quy tắc</button>
+          </div>
+        </details>
+        <button type="button" id="reset-profile-defaults" class="text-button reset-defaults"
+          aria-label="Dùng Khoa, Ngành và Giới tính mặc định" title="Đặt lại Khoa, Ngành và Giới tính" hidden>Dùng mặc
+          định</button>
+      </div>
+    </section>
+
+    <section id="automation" role="tabpanel" aria-labelledby="automation-tab" hidden>
+      <h2>Tự động</h2>
+      <div class="settings-group">
+        <label class="switch-row">
+          <span>Tự điền khi mở biểu mẫu</span>
+          <input class="switch" type="checkbox" id="auto-fill" data-setting="autoFill">
+        </label>
+        <label class="switch-row">
+          <span>Ghi đè câu trả lời khi điền hoặc dán</span>
+          <input class="switch" type="checkbox" id="overwrite" data-setting="overwrite">
+        </label>
+        <label class="switch-row">
+          <span>Tự gửi ở phần cuối</span>
+          <input class="switch" type="checkbox" id="auto-submit" data-setting="autoSubmit"
+            aria-describedby="submit-hint">
+        </label>
+        <div id="submit-options" class="settings-body" hidden>
+          <label for="delay">Thời gian chờ trước khi gửi (ms)</label>
+          <input type="number" id="delay" data-setting="submitDelay" min="0" max="2147483647" step="1"
+            inputmode="numeric">
+          <p id="submit-hint" class="hint">Sau khi điền, tự gửi nếu phần cuối đã có đủ câu trả lời bắt buộc.</p>
+        </div>
+      </div>
+
+      <h2>Hỗ trợ bằng AI</h2>
+      <div class="settings-group">
+        <label class="switch-row">
+          <span>Dùng AI tự điền (cần API key :D vd: gemini 3.5 (free nha),..)</span>
+          <input class="switch" type="checkbox" id="ai-enabled" data-setting="aiEnabled">
+        </label>
+        <div id="ai-options" class="settings-body" hidden>
+          <label for="provider">Nhà cung cấp</label>
+          <select id="provider" data-setting="provider">
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI</option>
+          </select>
+          <label for="api-key">API Key</label>
+          <div class="key-entry">
+            <input id="api-key" type="password" autocomplete="off" spellcheck="false" aria-describedby="ai-hint">
+            <button type="button" id="key-visibility" class="text-button" aria-controls="api-key">Hiện</button>
+          </div>
+          <p id="ai-hint" class="hint">Khóa được lưu trên thiết bị. Câu hỏi chưa khớp cùng tên, ngành, lớp và năm học sẽ
+            được gửi đến nhà cung cấp đã chọn.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div id="clear-confirmation" class="confirmation" hidden>
+      <p>Xóa câu trả lời trong biểu mẫu này?</p>
+      <div>
+        <button type="button" id="cancel-clear" class="secondary">Hủy</button>
+        <button type="button" id="confirm-clear" class="danger">Xóa câu trả lời</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="fill" class="primary" disabled>Điền ngay</button>
+      <button type="button" id="copy" class="secondary" aria-label="Sao chép câu trả lời"
+        title="Sao chép câu trả lời trong phần này" disabled>Sao chép</button>
+      <button type="button" id="paste" class="secondary" aria-label="Dán câu trả lời"
+        title="Dán các câu trả lời đã sao chép" disabled>Dán</button>
+      <button type="button" id="clear" class="secondary" aria-label="Xóa câu trả lời"
+        title="Xóa câu trả lời trong biểu mẫu" disabled>Xóa</button>
+    </div>
+    <p id="status" class="status" role="status" hidden></p>
+  </footer>
+
+  <template id="rule-template">
+    <div class="rule">
+      <input type="text" class="rule-keyword" aria-label="Từ khóa của quy tắc" placeholder="Từ khóa" autocomplete="off">
+      <input type="text" class="rule-value" aria-label="Câu trả lời của quy tắc" placeholder="Câu trả lời"
+        autocomplete="off">
+      <button type="button" class="remove-rule secondary" aria-label="Xóa quy tắc" title="Xóa quy tắc">×</button>
+    </div>
+  </template>
+</body>
+
+</html>
